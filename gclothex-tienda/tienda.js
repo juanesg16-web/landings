@@ -8,7 +8,7 @@ const BASE=SRC.replace(/[^/]*(\?.*)?$/,"");
 const OPT=window.GC_CONFIG||{};
 const CONFIG = {
   tienda:"gclothex",
-  api: OPT.api||"",
+  api: OPT.api||"https://ruqteuxcfdhpmawmrnvp.supabase.co/functions/v1/tienda-api",
   modoPrueba: OPT.modo!=="vivo" || /[?&]prueba=1/.test(location.search),
   precios:{1:129900,2:199900},
   producto:"Conjunto oversize",
@@ -27,7 +27,9 @@ const CONFIG = {
 };
 
 /* ---------- montar ---------- */
-const root=document.getElementById("gc-app")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"gc-app"}));
+let root=document.getElementById("gc-app");
+if(!root){root=document.createElement("div");root.id="gc-app";const pv=document.querySelector(".pageview");pv?pv.prepend(root):document.body.appendChild(root);}
+if(document.querySelector(".pageview")){const st=document.createElement("style");st.textContent=".pageview>section,.pageview>.section,.pageview [id^='SECTION']{display:none!important}.pageview{min-height:0!important;height:auto!important}body{background:#F4F1F0}";document.head.appendChild(st);}
 if(!document.querySelector('link[data-gc]')){const l=document.createElement("link");l.rel="stylesheet";l.dataset.gc=1;l.href=BASE+"tienda.css"+(SRC.includes("?")?SRC.slice(SRC.indexOf("?")):"");document.head.appendChild(l);}
 if(!document.querySelector('link[data-gcf]')){const f=document.createElement("link");f.rel="stylesheet";f.dataset.gcf=1;f.href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Gelasio:wght@600;700&display=swap";document.head.appendChild(f);}
 root.innerHTML=`
@@ -266,18 +268,19 @@ $("#pedido").addEventListener("click",e=>{
 });
 
 /* ---------- departamentos y ciudades (del POS) ---------- */
-const GEO_DEMO=[{id:"",nombre:"Antioquia",ciudades:[{id:"",nombre:"Medellín"},{id:"",nombre:"Bello"},{id:"",nombre:"Envigado"},{id:"",nombre:"Itagüí"}]},{id:"",nombre:"Bogotá D.C.",ciudades:[{id:"",nombre:"Bogotá"}]},{id:"",nombre:"Valle del Cauca",ciudades:[{id:"",nombre:"Cali"}]}];
-let geoPromesa=null;
-function traerGeo(){
-  if(!geoPromesa) geoPromesa = CONFIG.api ? fetch(CONFIG.api+"?accion=geo&tienda="+CONFIG.tienda).then(r=>r.json()).then(j=>j.departamentos||GEO_DEMO).catch(()=>GEO_DEMO) : Promise.resolve(GEO_DEMO);
-  return geoPromesa;
-}
+const DEMO=[{id:"",nombre:"Antioquia"},{id:"",nombre:"Bogotá D.C."},{id:"",nombre:"Valle del Cauca"}];
+let depsP=null;const ciudadesP={};
+const api=(q)=>fetch(CONFIG.api+"?tienda="+CONFIG.tienda+"&"+q).then(r=>{if(!r.ok)throw 0;return r.json()});
+const traerDeps=()=>depsP||(depsP=api("accion=geo").then(j=>j.departamentos).catch(()=>{depsP=null;return DEMO}));
+const traerCiudades=id=>ciudadesP[id]||(ciudadesP[id]=api("accion=ciudades&dep="+encodeURIComponent(id)).then(j=>j.ciudades).catch(()=>{delete ciudadesP[id];return []}));
 async function cargarGeo(){
   const dep=$("#frm [name=departamento]"),ciu=$("#frm [name=ciudad]");
-  const geo=await traerGeo(); if(!dep.isConnected)return;
-  dep.innerHTML=`<option value="">Elige tu departamento</option>`+geo.map((d,k)=>`<option value="${k}">${d.nombre}</option>`).join("");
-  dep.onchange=()=>{const l=(geo[dep.value]||{}).ciudades||[];ciu.disabled=!l.length;ciu.innerHTML=`<option value="">${l.length?"Elige tu ciudad":"Primero elige el departamento"}</option>`+l.map((c,k)=>`<option value="${k}">${c.nombre}</option>`).join("");};
-  dep._geo=geo;
+  const deps=await traerDeps(); if(!dep.isConnected)return;
+  dep.innerHTML=`<option value="">Elige tu departamento</option>`+deps.map((d,k)=>`<option value="${k}">${d.nombre}</option>`).join("");
+  dep._deps=deps;
+  dep.onchange=async()=>{const d=deps[dep.value];ciu.disabled=true;ciu.innerHTML=`<option value="">${d?"Cargando ciudades…":"Primero elige el departamento"}</option>`;if(!d)return;
+    const cs=d.id?await traerCiudades(d.id):[{id:"",nombre:"(demo) Ciudad principal"}];ciu._cs=cs;
+    ciu.innerHTML=`<option value="">Elige tu ciudad</option>`+cs.map((c,k)=>`<option value="${k}">${c.nombre}</option>`).join("");ciu.disabled=false;};
 }
 
 /* ---------- enviar ---------- */
@@ -287,7 +290,7 @@ async function enviar(e){
   const reglas={nombre:v=>v.trim().split(/\s+/).length>=2,telefono:v=>/^3\d{9}$/.test(v.replace(/\D/g,"").replace(/^57(?=3\d{9}$)/,"")),departamento:v=>v!=="",ciudad:v=>v!=="",direccion:v=>v.trim().length>=8};
   let ok=true;Object.entries(reglas).forEach(([k,fn])=>{const bad=!fn(fd[k]||"");e.target.querySelector(`[name=${k}]`).closest(".f").classList.toggle("mal",bad);if(bad)ok=false;});
   if(!ok){e.target.querySelector(".mal input,.mal select")?.focus();return;}
-  const geo=e.target.querySelector("[name=departamento]")._geo||[], d=geo[fd.departamento]||{}, c=(d.ciudades||[])[fd.ciudad]||{};
+  const d=(e.target.querySelector("[name=departamento]")._deps||[])[fd.departamento]||{}, c=(e.target.querySelector("[name=ciudad]")._cs||[])[fd.ciudad]||{};
   const n=unidades();
   const pedido={tienda:CONFIG.tienda,nombre:fd.nombre.trim(),telefono:fd.telefono.replace(/\D/g,"").replace(/^57(?=3\d{9}$)/,""),
     departamento:d.nombre,departamento_id:d.id,ciudad:c.nombre,ciudad_id:c.id,direccion:fd.direccion.trim(),notas:fd.notas||"",
