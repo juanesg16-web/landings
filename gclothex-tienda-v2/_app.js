@@ -163,7 +163,7 @@ async function enviar(e){
   const pedido={tienda:CONFIG.tienda,nombre:fd.nombre.trim(),telefono:fd.telefono.replace(/\D/g,"").replace(/^57(?=3\d{9}$)/,""),
     departamento:d.nombre,departamento_id:d.id,ciudad:c.nombre,ciudad_id:c.id,direccion:fd.direccion.trim(),notas:fd.notas||"",
     items:carrito.map(i=>({color:col(i.color).nombre,talla:i.talla,cantidad:i.cant})),unidades:n,total:total(n),
-    utm:Object.fromEntries(new URLSearchParams(location.search)),pagina:location.href.split("?")[0],prueba:CONFIG.modoPrueba};
+    utm:Object.fromEntries(new URLSearchParams(location.search)),pagina:location.href.split("?")[0],webcake:OPT.pagina||(location.pathname.match(/[0-9a-f]{8}-[0-9a-f-]{27}/i)||[])[0]||null,prueba:CONFIG.modoPrueba};
   const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Enviando…";
   try{
     let pos=null;
