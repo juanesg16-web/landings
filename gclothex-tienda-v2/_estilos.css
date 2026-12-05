@@ -73,6 +73,8 @@ details[open] summary::after{content:"–"}
 details p{font-size:13.5px;color:var(--gris);margin-top:8px;line-height:1.45}
 .foot{background:var(--tinta);color:#cfcfd6;padding:26px 16px 30px;font-size:12.5px;line-height:1.6}
 .foot .logo{color:#fff;margin-bottom:8px}
+.foot .legal{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.15)}
+.foot .legal a{color:#cfcfd6;text-decoration:underline;text-underline-offset:2px}
 /* barra inferior */
 .bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--linea);z-index:30;display:none}
 .bar.on{display:block}
