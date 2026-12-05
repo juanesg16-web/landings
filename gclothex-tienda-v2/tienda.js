@@ -115,7 +115,8 @@ root.innerHTML=`
   <p class="sub">Los detalles que lo hacen ver arreglado.</p>
   <div class="feats">
     <div class="feat"><div class="ph" data-foto="cuello"><span>FOTO cuello</span></div><div><b>Cuello con efecto capa</b><p>Ribete blanco interno que se asoma, como si llevaras una camiseta debajo.</p></div></div>
-    <div class="feat"><div class="ph" data-foto="punos"><span>FOTO puños</span></div><div><b>Puños y ruedo con franja</b><p>La franja blanca asoma en puños y ruedo del buzo.</p></div></div>
+    <div class="feat"><div class="ph" data-foto="punos"><span>FOTO puños</span></div><div><b>Puños con franja</b><p>La franja blanca asoma en los puños, como una camiseta debajo.</p></div></div>
+    <div class="feat"><div class="ph" data-foto="ruedo"><span>FOTO ruedo</span></div><div><b>Ruedo en capas</b><p>La franja blanca también asoma en el ruedo del buzo.</p></div></div>
     <div class="feat"><div class="ph" data-foto="aberturas"><span>FOTO aberturas</span></div><div><b>Aberturas laterales</b><p>Cortes cortos a los lados del ruedo para que caiga mejor.</p></div></div>
     <div class="feat"><div class="ph" data-foto="cintura"><span>FOTO cintura</span></div><div><b>Pantalón ancho con cordón</b><p>Cintura elástica con cordón ajustable y pierna amplia.</p></div></div>
   </div>
