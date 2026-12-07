@@ -374,12 +374,13 @@ async function enviar(e){
     utm:Object.fromEntries(new URLSearchParams(location.search)),pagina:location.href.split("?")[0],webcake:OPT.pagina||(location.pathname.match(/[0-9a-f]{8}-[0-9a-f-]{27}/i)||[])[0]||null,prueba:CONFIG.modoPrueba};
   const btn=e.target.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Enviando…";
   try{
-    let pos=null;
-    if(!CONFIG.modoPrueba&&CONFIG.api){const r=await fetch(CONFIG.api+"?accion=pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pedido)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"error");pos=j.pedido;}
+    let pos=null,pid=null;
+    if(!CONFIG.modoPrueba&&CONFIG.api){const r=await fetch(CONFIG.api+"?accion=pedido",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pedido)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"error");pos=j.pedido;pid=j.id;}
     else console.log("PEDIDO (modo prueba):",pedido);
     track("Purchase",{value:pedido.total,currency:"COP",num_items:n});
     carrito=[];guardar();
-    $("#p-cuerpo").innerHTML=`<div class="gracias"><div class="chk">✓</div><h3>¡Pedido recibido!</h3><p>Gracias, ${pedido.nombre.split(" ")[0]}. Te escribimos por WhatsApp para confirmar${pos?` tu pedido #${pos}`:""}.<br>Llega en aproximadamente 3 a 5 días hábiles y pagas ${cop(pedido.total)} al recibir.</p>${CONFIG.modoPrueba?'<p style="color:#6B5500;font-size:12px">(Vista previa: este pedido no se envió)</p>':""}<button class="btn-dark" style="margin-top:20px" data-cerrar>Listo</button></div>`;
+    $("#p-cuerpo").innerHTML=`<div class="gracias"><div class="chk">✓</div><h3>¡Pedido recibido!</h3><p>Gracias, ${pedido.nombre.split(" ")[0]}. Te escribimos por WhatsApp para confirmar${pos?` tu pedido #${pos}`:""}.<br>Llega en aproximadamente 3 a 5 días hábiles y pagas <b id="g-total">${cop(pedido.total)}</b> al recibir.</p>${CONFIG.modoPrueba?'<p style="color:#6B5500;font-size:12px">(Vista previa: este pedido no se envió)</p>':""}${OPT.upsell===false?"":upsellHTML()}<button class="btn-dark" style="margin-top:20px" data-cerrar>Listo</button></div>`;
+    if(OPT.upsell!==false)activarUpsell({id:pid,telefono:pedido.telefono,total:pedido.total});
   }catch(err){btn.disabled=false;btn.textContent=`Confirmar pedido · ${cop(total(n))}`;toast("No se pudo enviar. Intenta de nuevo o escríbenos por WhatsApp.");}
 }
 
@@ -395,4 +396,31 @@ async function cargarStock(){
 }
 
 chips();grid();barra();cargarStock();
+/* ---------- Upsell: Kit Satín al 50% en el mismo pedido ---------- */
+const KIT={precio:109900,oferta:54900,img:"https://d39ru7awumhhs2.cloudfront.net/colombia/products/2129792/1776260218Kit%20de%20accesorios%20de%20sat%C3%A9n%20para%20cabello.png",
+  colores:[{k:"Rosa",hex:"#E8B4BC"},{k:"Negro",hex:"#1E1E1E"},{k:"Blanco",hex:"#F4F1EC"}]};
+function upsellHTML(){
+  return `<div class="ups" id="ups"><div class="ups-tag">¡Espera! Oferta solo para ti</div>
+  <div class="ups-row"><img src="${KIT.img}" alt="Kit Satín" loading="lazy"><div><b>Kit Satín para el cabello</b><p>12 piezas de satín que cuidan tu cabello del frizz y el quiebre.</p>
+  <div class="ups-p"><s>${cop(KIT.precio)}</s> <span>${cop(KIT.oferta)}</span> <em>-50%</em></div></div></div>
+  <div class="ups-c">${KIT.colores.map((c,i)=>`<button type="button" data-kc="${c.k}" class="${i===0?"on":""}"><i style="background:${c.hex}"></i>${c.k}</button>`).join("")}</div>
+  <button type="button" class="btn-rosa" id="ups-si">Sí, agrégalo a mi pedido · ${cop(KIT.oferta)}</button>
+  <button type="button" class="ups-no" id="ups-no">No, gracias</button>
+  <small>Va en el mismo paquete, sin costo de envío. Pagas todo al recibir.</small></div>`;
+}
+function activarUpsell(ped){
+  const box=$("#ups");if(!box)return;let color=KIT.colores[0].k;
+  box.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{color=b.dataset.kc;box.querySelectorAll("[data-kc]").forEach(x=>x.classList.toggle("on",x===b));});
+  $("#ups-no").onclick=()=>{box.remove();};
+  $("#ups-si").onclick=async()=>{
+    const btn=$("#ups-si");btn.disabled=true;btn.textContent="Agregando…";
+    try{
+      let total=ped.total+KIT.oferta;
+      if(!CONFIG.modoPrueba&&CONFIG.api&&ped.id){const r=await fetch(CONFIG.api+"?accion=upsell",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({tienda:CONFIG.tienda,id:ped.id,telefono:ped.telefono,color})});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"error");total=j.total||total;}
+      track("Purchase",{value:KIT.oferta,currency:"COP",content_name:"Kit Satín upsell"});
+      $("#g-total").textContent=cop(total);
+      box.innerHTML=`<div class="ups-ok">✓ Kit Satín ${color} agregado a tu pedido.<br>Total a pagar al recibir: <b>${cop(total)}</b></div>`;
+    }catch(err){btn.disabled=false;btn.textContent=`Sí, agrégalo a mi pedido · ${cop(KIT.oferta)}`;toast(String(err.message||"").includes("venció")?"La oferta ya venció":"No se pudo agregar. Escríbenos por WhatsApp y te lo sumamos.");}
+  };
+}
 })();
