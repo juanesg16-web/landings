@@ -186,7 +186,7 @@ function bandPts(k) {
   const row = n => [[L[0], b - n * L[1]], [C[0], b - n * C[1]], [R[0], b - n * R[1]]];
   return [...row(k - 1), ...row(k).reverse()].map(([x, y]) => [+X(x).toFixed(2), +Y(y).toFixed(2)]);
 }
-let st = null, cur = null, hintUsed = false;
+let st = null, cur = null, hintOn = true, hintT = 0;
 function buildStage(p) {
   const xs = bandPts(p.piso - 4), pts = xs.map(a => a.join(',')).join(' '), cp = 'polygon(' + xs.map(([x, y]) => x + '% ' + y + '%').join(',') + ')';
   const bx = (xs[0][0] + xs[2][0]) / 2 + 2, by = xs.reduce((a, c) => a + c[1], 0) / xs.length, tx = xs[2][0], ty = (xs[2][1] + xs[3][1]) / 2;
@@ -212,7 +212,7 @@ function buildStage(p) {
   <div class="hint" id="hint" role="note"><div class="hand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 23V9a3 3 0 0 1 6 0v11l1.2-.4a3 3 0 0 1 3.8 2.2l.1.5.9-.3a3 3 0 0 1 3.8 2.3l.1.6.6-.1a3 3 0 0 1 3.5 3V34c0 6-4.5 10-10.5 10h-2.2c-3.6 0-6.9-2-8.6-5.2l-5-9.4a3 3 0 0 1 4.6-3.7L19 28z" fill="#fff" stroke="#171614" stroke-width="2" stroke-linejoin="round"/></svg></div><p><b>Desliza hacia arriba</b><span>Baja con el scroll</span></p></div>`;
   st = {bx, by, r, int: !!int, cv: $('cv'), fimg: $('fimg'), dusk: $('dusk'), lit: $('lit'), band: $('band'), fcard: $('fcard'), lf: $('lf'), ls: $('ls'), slab: $('slab'), glow: $('glow'), li: $('li'), iimg: $('iimg'),
     caps: [...$('pin').querySelectorAll('.cap')], rail: [...$('pin').querySelectorAll('.rail button')]};
-  $('stage').style.height = int ? '580vh' : '460vh'; hintUsed = false;
+  $('stage').style.height = int ? '580vh' : '460vh'; hintOn = true;
   $('pin').querySelector('.rail').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const S = $('stage');
     scrollTo({top: S.offsetTop + (+b.dataset.t) * (S.offsetHeight - innerHeight), behavior: 'smooth'}); });
 }
@@ -221,7 +221,7 @@ function renderStage() {
   const S = $('stage'), r = S.getBoundingClientRect(), p = clamp(-r.top / (S.offsetHeight - innerHeight));
   if (r.bottom < 0 || r.top > innerHeight) return;
   const seg = (a, b) => clamp((p - a) / (b - a)), mob = innerWidth < 700, K = st.int ? 1 : 1.27, q = (a, b) => seg(a / K, b / K);
-  $('bar').style.width = p * 100 + '%'; $('hint').style.opacity = hintUsed ? 0 : 1;
+  $('bar').style.width = p * 100 + '%'; $('hint').style.opacity = hintOn && p < .97 ? 1 : 0;
   /* 1. cae la tarde */
   const dk = ease(q(0, .12));
   st.fimg.style.filter = `brightness(${lerp(1, .62, dk)}) saturate(${lerp(1, .8, dk)}) contrast(${lerp(1, 1.1, dk)})`;
@@ -335,12 +335,16 @@ function onScroll() {
   hd.classList.toggle('solid', cur ? !stageOn : y > heroH);
   hd.classList.toggle('hide', y > lastY + 4 && y > 300 && !$('lb').classList.contains('on')); if (y < lastY - 4) hd.classList.remove('hide');
   lastY = y;
-  if (cur && y > 40) hintUsed = true;
   $('mbar').classList.toggle('on', !!cur && y > innerHeight * .6 && !stageOn);
   const ph = $('heroPh'); if (ph && y < innerHeight) { ph.style.transform = `translateY(${y * .3}px) scale(${1 + y / innerHeight * .08})`; }
   renderStage();
 }
-addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive: true});
+/* la mano: se esconde al bajar y vuelve si la persona deja de bajar 4,5 s dentro del recorrido */
+function armHint() {
+  clearTimeout(hintT);
+  hintT = setTimeout(() => { if (st && $('stage')) { hintOn = true; renderStage(); } }, 4500);
+}
+addEventListener('scroll', () => { if (st && scrollY > 10) { hintOn = false; armHint(); } if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive: true});
 addEventListener('resize', () => requestAnimationFrame(onScroll));
 
 /* ---------------- navegación con telón ---------------- */
