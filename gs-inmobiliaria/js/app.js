@@ -339,10 +339,10 @@ function onScroll() {
   const ph = $('heroPh'); if (ph && y < innerHeight) { ph.style.transform = `translateY(${y * .3}px) scale(${1 + y / innerHeight * .08})`; }
   renderStage();
 }
-/* la mano: se esconde al bajar y vuelve si la persona deja de bajar 4,5 s dentro del recorrido */
+/* la mano: se esconde al bajar y vuelve si la persona deja de bajar 3 s dentro del recorrido */
 function armHint() {
   clearTimeout(hintT);
-  hintT = setTimeout(() => { if (st && $('stage')) { hintOn = true; renderStage(); } }, 4500);
+  hintT = setTimeout(() => { if (st && $('stage')) { hintOn = true; renderStage(); } }, 3000);
 }
 addEventListener('scroll', () => { if (st && scrollY > 10) { hintOn = false; armHint(); } if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive: true});
 addEventListener('resize', () => requestAnimationFrame(onScroll));
