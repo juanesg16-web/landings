@@ -275,7 +275,15 @@ function wireProp(p) {
   rb.forEach((b, i) => { b.onmouseenter = () => pick(i); b.onfocus = () => pick(i); b.onclick = () => pick(i); });
   /* recorrido 360 incrustado */
   if ($('tourPlay')) $('tourPlay').onclick = () => {
-    const t = $('tour'), f = document.createElement('iframe');
+    const t = $('tour');
+    /* en la vista previa de Claude la página corre dentro de un marco que bloquea sitios externos:
+       ahí mostramos un aviso en vez de un cuadro negro. Publicada en su dominio, se incrusta normal. */
+    if (window.top !== window.self) {
+      $('tourPlay').innerHTML = '<i>360°</i><span>El recorrido se ve aquí mismo en la página publicada</span>';
+      if (!$('tourAlt')) t.insertAdjacentHTML('beforeend', `<a id="tourAlt" class="btn light" href="${p.tour360}" target="_blank" rel="noopener" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3">Probarlo en otra pestaña</a>`);
+      return;
+    }
+    const f = document.createElement('iframe');
     f.src = p.tour360; f.title = 'Recorrido 360° del ' + p.titulo; f.allow = 'fullscreen; xr-spatial-tracking; vr'; f.setAttribute('allowfullscreen', '');
     t.appendChild(f); t.classList.add('on'); $('tourPlay').remove();
   };
