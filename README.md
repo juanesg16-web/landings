@@ -21,3 +21,7 @@ gclothex-tienda/
 3. Los pedidos llegan a la función de Supabase `tienda-api`, que los crea en el POS (bodega CONFIRMACIONES).
 
 Nunca pongas claves ni tokens en este repositorio: es público.
+
+## gs-inmobiliaria/
+Sitio de GS Inmobiliaria (proyectos en Ciudad Peldar). Se publica como sitio estático en Cloudflare Pages
+con la carpeta `gs-inmobiliaria` como directorio de salida. Ver `gs-inmobiliaria/README.md`.
