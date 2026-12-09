@@ -3,7 +3,7 @@
 Cada carpeta es una landing o tienda hecha en código puro (HTML + CSS + JS).
 
 ```
-gclothex-tienda/
+gclothex-tienda/   (v1)
   _markup.html   ← estructura (secciones, textos)
   _estilos.css   ← diseño
   _app.js        ← lógica: catálogo, ficha, pedido, envío al POS
@@ -21,3 +21,8 @@ gclothex-tienda/
 3. Los pedidos llegan a la función de Supabase `tienda-api`, que los crea en el POS (bodega CONFIRMACIONES).
 
 Nunca pongas claves ni tokens en este repositorio: es público.
+
+## gclothex-tienda-v3
+Fusión de la tienda v2 (ficha, pedido, inventario, upsell) con el diseño estilo Nix (ProfitizeBuild):
+hero que cambia de color con un círculo, "¿Cómoda o arreglada?", etiquetas sobre el conjunto,
+números de la tela y lookbook en columnas. Se arma igual: `python3 build.py`.
