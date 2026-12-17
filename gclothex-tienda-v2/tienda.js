@@ -14,7 +14,7 @@ const CONFIG = {
   producto:"Conjunto oversize",
   img: f=>BASE+"img/"+f+".webp",
   colores:[
-    {id:"rosa", nombre:"Palo de rosa",desc:"El favorito para el día a día"},
+    {id:"rosa", nombre:"Vino tinto",  desc:"Elegante y cálido para el día a día"},
     {id:"navy", nombre:"Azul navy",   desc:"Azul oscuro que combina con todo"},
     {id:"negro",nombre:"Negro",       desc:"Negro intenso, se ve arreglado"},
     {id:"cafe", nombre:"Café claro",  desc:"Lo más parecido a beige"},
