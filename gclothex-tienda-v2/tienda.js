@@ -14,6 +14,7 @@ const CONFIG = {
   producto:"Conjunto oversize",
   img: f=>BASE+"img/"+f+".webp",
   colores:[
+    {id:"vino", nombre:"Vino tinto",  desc:"Nuevo color, elegante y cálido", nuevo:true},
     {id:"rosa", nombre:"Palo de rosa",desc:"El favorito para el día a día"},
     {id:"navy", nombre:"Azul navy",   desc:"Azul oscuro que combina con todo"},
     {id:"negro",nombre:"Negro",       desc:"Negro intenso, se ve arreglado"},
@@ -51,7 +52,7 @@ root.innerHTML=`
   <div class="precio-tag"><small>Lleva 2 por</small><b>$199.900</b><small class="pt-cu">$99.950 cada uno</small></div>
   <div class="tx">
     <h1 class="serif">Cómoda, pero sin verte en pijama</h1>
-    <p>Conjunto oversize: buzo + pantalón ancho del mismo color. 5 colores.</p>
+    <p>Conjunto oversize: buzo + pantalón ancho del mismo color. 6 colores.</p>
     <a class="cta" href="#colores">Ver colores</a>
   </div>
 </section>
@@ -263,7 +264,7 @@ function chips(){
 function grid(){
   $("#grid").innerHTML=CONFIG.colores.filter(c=>filtro==="todos"||c.id===filtro).map(c=>{
     const ag=CONFIG.tallas.every(t=>agotado(c.id,t)), q=CONFIG.quedan[c.id];
-    const badge=ag?"Agotado":(q!=null&&q<=5?"¡Últimas "+q+"!":"");
+    const badge=ag?"Agotado":(q!=null&&q<=5?"¡Últimas "+q+"!":(c.nuevo?"¡Nuevo!":""));
     return `<div class="card"><div class="ph" style="position:relative;aspect-ratio:4/5">${img("card-"+c.id,CONFIG.producto+" "+c.nombre)}${badge?`<span class="badge">${badge}</span>`:""}</div><div class="bd"><h3>${CONFIG.producto} · ${c.nombre}</h3><p>${c.desc}</p><span class="pill">${cop(CONFIG.precios[1])}</span><div class="mini dos">o 2 por ${cop(CONFIG.precios[2])}</div><button class="btn-dark" data-ver="${c.id}" ${ag?"disabled":""}>${ag?"Agotado":"Ver y pedir"}</button></div></div>`;
   }).join("");
 }
